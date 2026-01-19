@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { color, positionLocal, shapeCircle, attribute, uniform, mod, vec3, time } from "three/tsl";
+import { color, float, positionLocal, shapeCircle, screenUV, attribute, uniform, mod, vec3, time, uv } from "three/tsl";
+
 const w = window.innerWidth;
 const h = window.innerHeight;
 const scene = new THREE.Scene();
@@ -16,11 +17,11 @@ document.body.appendChild(renderer.domElement);
 const ctrls = new OrbitControls(camera, renderer.domElement);
 ctrls.enableDamping = true;
 
-// Create starfield
+// starfield
 const starCount = 3000;
-const starGeometry = new THREE.PlaneGeometry(0.1, 0.1);
+const starGeometry = new THREE.PlaneGeometry(0.25, 0.25);
 
-// Create brightness attribute - 5% of stars will be bright enough to glow
+// attributes
 const brightnessArray = new Float32Array(starCount);
 const initialOffsetArray = new Float32Array(starCount * 3); // x, y, z offsets
 
@@ -62,7 +63,8 @@ const animatedPosition = vec3(
 
 // Apply animated position
 starMaterial.positionNode = positionLocal.add(animatedPosition);
-starMaterial.opacityNode = shapeCircle();
+starMaterial.opacityNode = float(0.1).div(uv().sub(0.5).length()).sub(0.2); // shapeCircle();
+
 starMaterial.colorNode = color(0xffffff).mul(brightness);
 
 const stars = new THREE.InstancedMesh(starGeometry, starMaterial, starCount);
@@ -78,10 +80,10 @@ for (let i = 0; i < starCount; i++) {
 scene.add(stars);
 
 // background
-const bgColor = screenUV.y.mix(color(0x102050), color(0x102050));
-const bgVignette = screenUV.distance(.35).remapClamp(0.0, 0.6).oneMinus();
-const bgIntensity = 1;
-scene.backgroundNode = bgColor.mul(bgVignette.mul(bgIntensity));
+// const bgColor = screenUV.y.mix(color(0x102050), color(0x102050));
+// const bgVignette = screenUV.distance(.35).remapClamp(0.0, 0.6).oneMinus();
+// const bgIntensity = 1;
+// scene.backgroundNode = bgColor.mul(bgVignette.mul(bgIntensity));
 
 function animate() {
   renderer.render(scene, camera);
