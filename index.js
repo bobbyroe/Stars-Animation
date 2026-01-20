@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { color, float, positionLocal, shapeCircle, screenUV, attribute, uniform, mod, vec3, time, uv } from "three/tsl";
+import { color, float, positionLocal, attribute, uniform, mod, vec3, time, uv } from "three/tsl";
 
 const w = window.innerWidth;
 const h = window.innerHeight;
@@ -8,9 +8,8 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x000000, 0.035);
 scene.background = new THREE.Color(0x000000);
 const camera = new THREE.PerspectiveCamera(75, w / h, 0.1, 1000);
-camera.position.z = 5;
 const renderer = new THREE.WebGPURenderer({ antialias: true });
-renderer.setAnimationLoop(animate);
+
 renderer.setSize(w, h);
 document.body.appendChild(renderer.domElement);
 
@@ -64,9 +63,7 @@ const animatedPosition = vec3(
 // Apply animated position
 starMaterial.positionNode = positionLocal.add(animatedPosition);
 starMaterial.opacityNode = float(0.1).div(uv().sub(0.5).length()).sub(0.2); // shapeCircle();
-
 starMaterial.colorNode = color(0xffffff).mul(brightness);
-
 const stars = new THREE.InstancedMesh(starGeometry, starMaterial, starCount);
 
 // Set identity matrices - animation happens in the shader
@@ -83,6 +80,7 @@ function animate() {
   renderer.render(scene, camera);
   ctrls.update();
 }
+renderer.setAnimationLoop(animate);
 
 function handleWindowResize () {
   camera.aspect = window.innerWidth / window.innerHeight;
