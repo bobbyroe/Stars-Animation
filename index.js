@@ -79,12 +79,6 @@ for (let i = 0; i < starCount; i++) {
 
 scene.add(stars);
 
-// background
-// const bgColor = screenUV.y.mix(color(0x102050), color(0x102050));
-// const bgVignette = screenUV.distance(.35).remapClamp(0.0, 0.6).oneMinus();
-// const bgIntensity = 1;
-// scene.backgroundNode = bgColor.mul(bgVignette.mul(bgIntensity));
-
 function animate() {
   renderer.render(scene, camera);
   ctrls.update();
