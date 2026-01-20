@@ -8,6 +8,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x000000, 0.035);
 scene.background = new THREE.Color(0x000000);
 const camera = new THREE.PerspectiveCamera(75, w / h, 0.1, 1000);
+camera.position.z = 5;
 const renderer = new THREE.WebGPURenderer({ antialias: true });
 
 renderer.setSize(w, h);
@@ -27,10 +28,12 @@ const initialOffsetArray = new Float32Array(starCount * 3); // x, y, z offsets
 for (let i = 0; i < starCount; i++) {
   brightnessArray[i] = Math.random() * 1.0;
   
-  // Store initial random positions as offsets
-  initialOffsetArray[i * 3 + 0] = (Math.random() - 0.5) * 100; // x
-  initialOffsetArray[i * 3 + 1] = (Math.random() - 0.5) * 100; // y
-  initialOffsetArray[i * 3 + 2] = Math.random() * 200; // z phase offset (0-200)
+  const x = (Math.random() - 0.5) * 100;
+  const y = (Math.random() - 0.5) * 100;
+  const z = Math.random() * 200;
+  initialOffsetArray[i * 3 + 0] = x; // cannot "push()" into typed array
+  initialOffsetArray[i * 3 + 1] = y;
+  initialOffsetArray[i * 3 + 2] = z;
 }
 
 const brightnessAttribute = new THREE.InstancedBufferAttribute(brightnessArray, 1);
