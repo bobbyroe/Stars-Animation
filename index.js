@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { color, float, positionLocal, attribute, range, uniform, mod, vec3, time, uv } from "three/tsl";
+import { color, float, positionLocal, range, uniform, mod, vec3, time, uv } from "three/tsl";
 
 const w = window.innerWidth;
 const h = window.innerHeight;
@@ -21,45 +21,25 @@ ctrls.enableDamping = true;
 const starCount = 5000;
 const starGeometry = new THREE.PlaneGeometry(0.25, 0.25);
 
-const brightnessArray = new Float32Array(starCount);
-const initialOffsetArray = new Float32Array(starCount * 3); // x, y, z offsets
-
-for (let i = 0; i < starCount; i++) {
-  brightnessArray[i] = Math.random() * 1 + 0.2;
-  
-  const x = (Math.random() - 0.5) * 100;
-  const y = (Math.random() - 0.5) * 100;
-  const z = Math.random() * 200;
-  initialOffsetArray[i * 3 + 0] = x;
-  initialOffsetArray[i * 3 + 1] = y;
-  initialOffsetArray[i * 3 + 2] = z;
-}
-
-const brightnessAttribute = new THREE.InstancedBufferAttribute(brightnessArray, 1);
-const initialOffsetAttribute = new THREE.InstancedBufferAttribute(initialOffsetArray, 3);
-
-starGeometry.setAttribute('brightness', brightnessAttribute);
-starGeometry.setAttribute('initialOffset', initialOffsetAttribute);
+const positionRange = range(new THREE.Vector3(-100, -100, -100), new THREE.Vector3(100, 100, 100));
+const brightnessRange = range(0.1, 1.2);
 
 const starMaterial = new THREE.MeshBasicNodeMaterial({
   transparent: true,
   depthWrite: false,
 });
 
-const brightness = attribute('brightness', 'float');
-const initialOffset = attribute('initialOffset', 'vec3');
-
 const speed = uniform(5);
-const animatedZ = mod(initialOffset.z.add(time.mul(speed)), 200.0).sub(200.0).add(5);
+const animatedZ = mod(positionRange.z.add(time.mul(speed)), 200.0).sub(200.0).add(5);
 const animatedPos = vec3(
-  initialOffset.x,
-  initialOffset.y,
+  positionRange.x,
+  positionRange.y,
   animatedZ
 );
 
 starMaterial.positionNode = positionLocal.add(animatedPos);
 starMaterial.opacityNode = float(0.1).div(uv().sub(0.5).length()).sub(0.2); // shapeCircle();
-starMaterial.colorNode = color(0xffffff).mul(brightness);
+starMaterial.colorNode = color(0xffffff).mul(brightnessRange);
 const stars = new THREE.InstancedMesh(starGeometry, starMaterial, starCount);
 
 scene.add(stars);
