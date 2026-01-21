@@ -5,7 +5,7 @@ import { color, float, positionLocal, range, uniform, mod, vec3, time, uv } from
 const w = window.innerWidth;
 const h = window.innerHeight;
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x000000, 0.035);
+scene.fog = new THREE.FogExp2(0x000000, 0.02);
 scene.background = new THREE.Color(0x000000);
 const camera = new THREE.PerspectiveCamera(75, w / h, 0.1, 1000);
 camera.position.z = 5;
@@ -30,7 +30,7 @@ const starMaterial = new THREE.MeshBasicNodeMaterial({
 });
 
 const speed = uniform(5);
-const animatedZ = mod(positionRange.z.add(time.mul(speed)), 200.0).sub(200.0).add(5);
+const animatedZ = mod(positionRange.z.add(time.mul(speed)), 200.0).sub(200.0).add(5); // ***
 const animatedPos = vec3(
   positionRange.x,
   positionRange.y,
@@ -38,7 +38,7 @@ const animatedPos = vec3(
 );
 
 starMaterial.positionNode = positionLocal.add(animatedPos);
-starMaterial.opacityNode = float(0.1).div(uv().sub(0.5).length()).sub(0.2); // shapeCircle();
+starMaterial.opacityNode = float(0.1).div(uv().sub(0.5).length()).sub(0.2); // shapeCircle(); // ***
 starMaterial.colorNode = color(0xffffff).mul(brightnessRange);
 const stars = new THREE.InstancedMesh(starGeometry, starMaterial, starCount);
 
